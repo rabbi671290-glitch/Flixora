@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#9e1c20">
+  <title>Flixora — Movies, Anime &amp; Series</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <div class="topbar-inner">
+    <a class="brand" id="brandLogo" href="#home" title="Flixora">
+      <svg class="ps-logo" viewBox="0 0 64 48" fill="none" aria-hidden="true">
+        <path d="M24.5 4.2V41.5L32.8 44.2V12.8C32.8 11.1 33.6 10.3 35.1 10.8C36.9 11.4 37.6 12.9 37.6 14.8V27.6C42.9 30.1 47.2 27.6 47.2 20.6C47.2 13.4 44.5 9.8 36.8 7.1C33.4 5.9 28.4 4.7 24.5 4.2Z" fill="currentColor"/>
+        <path d="M22.2 35.8L9.6 40.3C5.3 41.8 4.4 44.3 7.7 45.4C11.1 46.5 16.9 46.2 21.2 44.7L22.2 44.3V39.6L19.1 40.7C17.2 41.3 15.1 41.4 13.7 40.9C12.4 40.4 12.8 39.6 14.7 38.9L22.2 36.2V35.8Z" fill="currentColor" opacity=".92"/>
+        <path d="M49.4 31.4C44.9 29.9 39.2 29.7 35.1 31.1V35.7L43.9 32.6C45.8 32 47.9 31.9 49.3 32.4C50.6 32.9 50.2 33.7 48.3 34.4L35.1 39.1V43.8L53.4 37.3C57.7 35.8 58.6 33.3 55.3 32.2C53.6 31.6 51.5 31.5 49.4 31.4Z" fill="currentColor" opacity=".92"/>
+      </svg>
+      <span>FLIXORA</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Primary">
+      <a href="#home" data-nav="home" data-type="" class="active">Home</a>
+      <a href="#movies" data-nav="movie" data-type="movie">Movies</a>
+      <a href="#movies" data-nav="anime" data-type="anime">Anime</a>
+      <a href="#movies" data-nav="series" data-type="series">Series</a>
+      <a href="#characters" data-nav="characters">Characters</a>
+    </nav>
+
+    <div class="top-actions">
+      <button class="pill-sync" id="liveSyncBtn" title="Fetch latest movies, anime &amp; series from the internet">
+        <span class="pulse-dot"></span>
+        <span class="sync-label">Live Sync</span>
+      </button>
+      <button class="icon-btn" id="focusSearch" aria-label="Search titles" title="Search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </button>
+      <button class="icon-btn" id="layoutOpen" aria-label="Customize layout" title="Customize layout">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      </button>
+      <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+<aside class="nav-drawer" id="navDrawer" aria-hidden="true">
+  <div class="drawer-head">
+    <span class="brand">
+      <svg class="ps-logo" viewBox="0 0 64 48" fill="none" aria-hidden="true">
+        <path d="M24.5 4.2V41.5L32.8 44.2V12.8C32.8 11.1 33.6 10.3 35.1 10.8C36.9 11.4 37.6 12.9 37.6 14.8V27.6C42.9 30.1 47.2 27.6 47.2 20.6C47.2 13.4 44.5 9.8 36.8 7.1C33.4 5.9 28.4 4.7 24.5 4.2Z" fill="currentColor"/>
+        <path d="M22.2 35.8L9.6 40.3C5.3 41.8 4.4 44.3 7.7 45.4C11.1 46.5 16.9 46.2 21.2 44.7L22.2 44.3V39.6L19.1 40.7C17.2 41.3 15.1 41.4 13.7 40.9C12.4 40.4 12.8 39.6 14.7 38.9L22.2 36.2V35.8Z" fill="currentColor" opacity=".92"/>
+        <path d="M49.4 31.4C44.9 29.9 39.2 29.7 35.1 31.1V35.7L43.9 32.6C45.8 32 47.9 31.9 49.3 32.4C50.6 32.9 50.2 33.7 48.3 34.4L35.1 39.1V43.8L53.4 37.3C57.7 35.8 58.6 33.3 55.3 32.2C53.6 31.6 51.5 31.5 49.4 31.4Z" fill="currentColor" opacity=".92"/>
+      </svg>
+      <span>FLIXORA</span>
+    </span>
+    <button class="icon-btn" id="drawerClose" aria-label="Close menu">&times;</button>
+  </div>
+  <div class="drawer-links">
+    <a href="#home" data-drawer-nav="home" data-type="">Home</a>
+    <a href="#movies" data-drawer-nav="movie" data-type="movie">Movies</a>
+    <a href="#movies" data-drawer-nav="anime" data-type="anime">Anime</a>
+    <a href="#movies" data-drawer-nav="series" data-type="series">Series</a>
+    <a href="#characters" data-drawer-nav="characters">Characters</a>
+  </div>
+  <div class="drawer-footer">
+    <button class="ghost full" id="drawerSync">↻ Sync Live Updates</button>
+    <button class="ghost full" id="drawerLayout">Customize Layout</button>
+  </div>
+</aside>
+
+<main id="home">
+  <!-- PlayStation Showcase Inspired Hero -->
+  <section class="spot" id="heroSection">
+    <div class="spot-bg" id="spotBg"></div>
+    <div class="spot-texture"></div>
+    <div class="spot-emblem" aria-hidden="true">
+      <svg viewBox="0 0 260 280" fill="none">
+        <path d="M130 22 C156 54 176 92 176 136 C176 184 154 224 130 256 C106 224 84 184 84 136 C84 92 104 54 130 22 Z" stroke="rgba(255,255,255,0.88)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M52 76 C94 96 166 96 208 76 M44 134 C94 146 166 146 216 134 M56 192 C98 182 162 182 204 192" stroke="rgba(255,255,255,0.82)" stroke-width="9" stroke-linecap="round"/>
+        <path d="M74 44 L104 92 M186 44 L156 92 M68 228 L102 182 M192 228 L158 182" stroke="rgba(255,255,255,0.75)" stroke-width="8" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="showcase-grid">
+      <div class="spot-copy">
+        <span class="spot-kicker" id="spotKicker">FEATURED PREMIERE</span>
+        <h1 id="spotTitle">SPIDER-MAN: ACROSS THE VERSE</h1>
+        <p class="spot-meta" id="spotMeta">2023 &bull; Animation, Action, Adventure &bull; English</p>
+        <p class="spot-text" id="spotText">Miles Morales catapults across the Multiverse, where he encounters a team of Spider-People charged with protecting its very existence.</p>
+        <div class="spot-actions" id="spotActions">
+          <button class="pill-cta" id="spotInfo">WATCH &amp; DETAILS</button>
+          <button class="ghost-pill" id="spotPlay">&#9654; TRAILER</button>
+        </div>
+        <div class="spot-socials">
+          <a href="#movies" aria-label="Catalogue">f</a>
+          <a href="#characters" aria-label="Characters">&#9673;</a>
+          <a href="#home" aria-label="Updates">&#120143;</a>
+        </div>
+      </div>
+
+      <div class="spot-center">
+        <img class="spot-poster" id="spotPoster" src="https://image.tmdb.org/t/p/w500/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg" alt="Featured poster">
+      </div>
+
+      <div class="spot-right">
+        <div class="reviews-box">
+          <div class="reviews-heading">CRITIC &amp; AUDIENCE</div>
+          <div class="review-row">
+            <div class="score-ring" id="ringCritic">9.4</div>
+            <div>
+              <strong>IMDb / Critics</strong>
+              <p id="quoteCritic">"Visually groundbreaking masterpiece"</p>
+            </div>
+          </div>
+          <div class="review-row">
+            <div class="score-ring" id="ringAudience">9.6</div>
+            <div>
+              <strong>Audience Score</strong>
+              <p id="quoteAudience">"Must-watch theatrical experience"</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="trailer-box">
+          <div class="reviews-heading">WATCH TRAILER</div>
+          <button class="trailer-thumb" id="spotTrailerCard" aria-label="Play trailer">
+            <img id="spotTrailerImg" src="https://image.tmdb.org/t/p/w780/4HodYYKEIsGOdinkGi2Ucz6X9i0.jpg" alt="Trailer preview">
+            <span class="play-badge">&#9654;</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="spot-nav" id="spotNav">
+      <button id="spotPrev">&larr; Prev</button>
+      <div class="spot-rail" id="spotRail"></div>
+      <button id="spotNext">Next &rarr;</button>
+    </div>
+  </section>
+
+  <!-- Collection Section -->
+  <section class="content-section" id="movies">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">THE COLLECTION &bull; AUTO-UPDATED</span>
+        <h2>Explore titles</h2>
+      </div>
+      <div class="heading-right">
+        <span class="sync-status" id="syncStatus">Live feed ready</span>
+        <span class="muted" id="resultCount">Loading titles...</span>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input id="searchInput" type="search" placeholder="Search movies, anime, series, genres...">
+      <select id="typeFilter">
+        <option value="">All types</option>
+        <option value="movie">Movies</option>
+        <option value="anime">Anime</option>
+        <option value="series">Series</option>
+      </select>
+      <select id="genreFilter"><option value="">All genres</option></select>
+      <select id="languageFilter"><option value="">All languages</option></select>
+      <select id="sortFilter">
+        <option value="newest">Recently added</option>
+        <option value="rating">Top rated</option>
+        <option value="year">Release year</option>
+      </select>
+    </div>
+
+    <div class="chips">
+      <button class="chip active" data-quick="">All</button>
+      <button class="chip" data-quick="trending">Trending</button>
+      <button class="chip" data-quick="featured">Featured</button>
+      <button class="chip" data-quick="live">New Internet Updates</button>
+      <button class="chip" id="customizeLayout">Customize layout</button>
+    </div>
+
+    <div class="movie-grid" id="movieGrid"></div>
+  </section>
+
+  <!-- Characters Section -->
+  <section class="content-section characters-section" id="characters">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">HEROES &amp; ICONS</span>
+        <h2>Featured Characters</h2>
+      </div>
+      <span class="muted" id="charCount">Tap any character to explore their title</span>
+    </div>
+    <div class="char-toolbar">
+      <input id="charSearch" type="search" placeholder="Filter characters by name, role, or universe...">
+    </div>
+    <div class="characters-grid" id="charactersGrid"></div>
+  </section>
+</main>
+
+<footer>
+  <a class="brand" href="#home">
+    <svg class="ps-logo" viewBox="0 0 64 48" fill="none" aria-hidden="true">
+      <path d="M24.5 4.2V41.5L32.8 44.2V12.8C32.8 11.1 33.6 10.3 35.1 10.8C36.9 11.4 37.6 12.9 37.6 14.8V27.6C42.9 30.1 47.2 27.6 47.2 20.6C47.2 13.4 44.5 9.8 36.8 7.1C33.4 5.9 28.4 4.7 24.5 4.2Z" fill="currentColor"/>
+      <path d="M22.2 35.8L9.6 40.3C5.3 41.8 4.4 44.3 7.7 45.4C11.1 46.5 16.9 46.2 21.2 44.7L22.2 44.3V39.6L19.1 40.7C17.2 41.3 15.1 41.4 13.7 40.9C12.4 40.4 12.8 39.6 14.7 38.9L22.2 36.2V35.8Z" fill="currentColor" opacity=".92"/>
+      <path d="M49.4 31.4C44.9 29.9 39.2 29.7 35.1 31.1V35.7L43.9 32.6C45.8 32 47.9 31.9 49.3 32.4C50.6 32.9 50.2 33.7 48.3 34.4L35.1 39.1V43.8L53.4 37.3C57.7 35.8 58.6 33.3 55.3 32.2C53.6 31.6 51.5 31.5 49.4 31.4Z" fill="currentColor" opacity=".92"/>
+    </svg>
+    <span>FLIXORA</span>
+  </a>
+  <span>Discover. Stream. Repeat.</span>
+  <span>&copy; <span id="yearNow"></span> Flixora</span>
+</footer>
+
+<!-- Layout Modal -->
+<div class="modal hidden" id="layoutModal">
+  <div class="modal-card">
+    <button class="close" data-close="layoutModal">&times;</button>
+    <span class="eyebrow">YOUR FLIXORA</span>
+    <h2>Customize layout</h2>
+    <p class="muted">Reorder sections and adjust poster card density on this device.</p>
+    <div class="layout-controls">
+      <div class="layout-row"><b>Hero Showcase</b><div><button data-move="hero" data-dir="up">&uarr;</button> <button data-move="hero" data-dir="down">&darr;</button></div></div>
+      <div class="layout-row"><b>Title Collection</b><div><button data-move="collection" data-dir="up">&uarr;</button> <button data-move="collection" data-dir="down">&darr;</button></div></div>
+      <div class="layout-row"><b>Characters Section</b><div><button data-move="characters" data-dir="up">&uarr;</button> <button data-move="characters" data-dir="down">&darr;</button></div></div>
+      <div class="layout-row"><b>Poster Size</b><div><button id="posterSmaller">&minus;</button> <span id="posterSizeLabel">Medium</span> <button id="posterLarger">+</button></div></div>
+    </div>
+    <button class="primary-btn full" id="layoutDone">Save Preferences</button>
+  </div>
+</div>
+
+<!-- Title Details Modal -->
+<div class="modal hidden" id="detailsModal">
+  <div class="modal-card details-card">
+    <button class="close" data-close="detailsModal">&times;</button>
+    <div id="detailsContent"></div>
+  </div>
+</div>
+
+<!-- Hidden Admin Studio Modal (?admin=1, Ctrl+Shift+A, or triple-click logo) -->
+<div class="modal hidden" id="adminModal">
+  <div class="modal-card admin-studio">
+    <button class="close" data-close="adminModal">&times;</button>
+
+    <div id="authPanel" class="auth-box">
+      <div class="auth-badge">PRIVATE STUDIO</div>
+      <h2>Flixora Control Room</h2>
+      <p class="muted">Sign in with your Supabase admin account to publish titles, manage live feeds, and edit characters.</p>
+      <label>Admin Email<input id="adminEmail" type="email" autocomplete="username" placeholder="admin@flixora.app"></label>
+      <label>Password<input id="adminPassword" type="password" autocomplete="current-password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"></label>
+      <button class="primary-btn full" id="loginBtn">Unlock Control Room</button>
+      <p class="form-note" id="authMessage">Tip: Access anytime via ?admin=1, Ctrl+Shift+A, or triple-clicking the Flixora logo.</p>
+    </div>
+
+    <div id="dashboard" class="studio-shell hidden">
+      <aside class="studio-sidebar">
+        <div class="studio-brand">
+          <span class="studio-dot"></span>
+          <div>
+            <strong>Flixora Studio</strong>
+            <small id="adminIdentity">admin@flixora.app</small>
+          </div>
+        </div>
+        <nav class="studio-nav">
+          <button class="s-nav active" data-tab="list">&#9776; Catalogue</button>
+          <button class="s-nav" data-tab="form">&#43; Add / Edit Title</button>
+          <button class="s-nav" id="adminSyncNow">&#8635; Sync Live Internet</button>
+        </nav>
+        <div class="studio-side-foot">
+          <button class="ghost full" id="logoutBtn">Sign out</button>
+        </div>
+      </aside>
+
+      <div class="studio-main">
+        <div id="adminStats" class="kpi-grid"></div>
+
+        <!-- Catalogue View -->
+        <div id="catalogueView">
+          <div class="studio-bar">
+            <input id="adminSearch" type="search" placeholder="Filter catalogue by title or type...">
+            <button class="primary-btn" id="openNewForm">+ New Title</button>
+          </div>
+          <div id="adminList" class="studio-table"></div>
+        </div>
+
+        <!-- Add / Edit Form View -->
+        <form id="movieForm" class="studio-form hidden">
+          <input type="hidden" id="movieId">
+
+          <div class="smart-import-box">
+            <div>
+              <strong>Keyless Auto-Fill (No API Key Needed)</strong>
+              <p class="muted">Search any Movie, Anime, or TV Series name to auto-fill title, poster, rating, cast &amp; synopsis.</p>
+            </div>
+            <div class="smart-import-row">
+              <input id="mAutoQuery" placeholder="e.g. Solo Leveling, Breaking Bad, Dune...">
+              <select id="mAutoKind">
+                <option value="tv">Series / TV</option>
+                <option value="anime">Anime</option>
+                <option value="movie">Movie</option>
+              </select>
+              <button type="button" class="primary-btn" id="autoFillBtn">Auto-Fill</button>
+            </div>
+          </div>
+
+          <div class="studio-editor-split">
+            <div class="form-grid">
+              <label>Title *<input id="mTitle" required maxlength="160"></label>
+              <label>Type<select id="mType"><option value="movie">Movie</option><option value="anime">Anime</option><option value="series">Series</option></select></label>
+              <label>Release Year<input id="mYear" type="number" min="1888" max="2100"></label>
+              <label>Rating (0-10)<input id="mRating" type="number" min="0" max="10" step=".1"></label>
+              <label>Language<input id="mLanguage" placeholder="English"></label>
+              <label>Genres (comma separated)<input id="mGenres" placeholder="Action, Sci-Fi"></label>
+              <label class="wide">Poster Image URL<input id="mPoster" type="url" placeholder="https://..."></label>
+              <label class="wide">Backdrop Image URL<input id="mBackdrop" type="url" placeholder="https://..."></label>
+              <label class="wide">Trailer URL (YouTube / Vimeo)<input id="mTrailer" type="url" placeholder="https://youtube.com/watch?v=..."></label>
+              <label class="wide">Official Watch / Source URL<input id="mSource" type="url" placeholder="https://..."></label>
+              <label class="wide">VLC Direct Stream URL<input id="mStream" type="url" placeholder="https://.../stream.mp4"></label>
+              <label>Download 720p URL<input id="mDl720" type="url"></label>
+              <label>Download 1080p URL<input id="mDl1080" type="url"></label>
+              <label class="wide">File Size<input id="mFileSize" placeholder="e.g. 1.6 GB"></label>
+              <label class="wide">Synopsis<textarea id="mSynopsis" rows="3"></textarea></label>
+              <label class="wide">Upload Poster File (Supabase Storage)<input id="mPosterFile" type="file" accept="image/*"></label>
+              <div class="toggle-pills wide">
+                <label class="pill-check"><input id="mFeatured" type="checkbox"><span>Featured Hero</span></label>
+                <label class="pill-check"><input id="mTrending" type="checkbox"><span>Trending</span></label>
+                <label class="pill-check"><input id="mPublished" type="checkbox" checked><span>Published Live</span></label>
+              </div>
+            </div>
+
+            <div class="live-preview-pane">
+              <span class="eyebrow">LIVE CARD PREVIEW</span>
+              <div class="preview-card-box" id="adminCardPreview">
+                <img id="prevPoster" src="https://image.tmdb.org/t/p/w500/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg" alt="Preview">
+                <div class="prev-meta">
+                  <strong id="prevTitle">Title Preview</strong>
+                  <small id="prevSub">2026 &bull; Movie &bull; ★ 8.5</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chars">
+            <div class="chars-head">
+              <b>Characters &amp; Cast</b>
+              <button type="button" class="ghost" id="addChar">+ Add Character</button>
+            </div>
+            <div id="charList"></div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="ghost" id="cancelEdit">Back to Catalogue</button>
+            <button type="submit" class="primary-btn" id="saveMovie">Save &amp; Publish</button>
+          </div>
+          <p class="form-note" id="saveMessage"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
