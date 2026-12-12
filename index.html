@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <title>Flixora — Movies & Series</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">F</span> FLIXORA</a>
+  <nav><a href="#home">Home</a><a href="#movies">Movies</a><a href="#series">Series</a></nav>
+  <div class="top-actions"><button class="search-icon" id="focusSearch" aria-label="Search">⌕</button><button class="search-icon" id="layoutOpen" aria-label="Customize layout">▦</button></div>
+</header>
+
+<main id="home">
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow"><i></i> YOUR NEXT FAVORITE STORY STARTS HERE</span>
+      <h1>Stories worth<br><em>staying up for.</em></h1>
+      <p>Explore movies and series from every world, all in one place.</p>
+      <a class="primary-btn" href="#movies">Explore collection <span>→</span></a>
+    </div>
+    <div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-poster"><span>FLIXORA<br><b>ORIGINALS</b></span><small>THE NEXT CHAPTER</small></div></div>
+    <div class="hero-bottom"><span>CURATED FOR THE CURIOUS</span><span>01 — DISCOVER MORE</span></div>
+  </section>
+
+  <section class="content-section" id="movies">
+    <div class="section-heading"><div><span class="eyebrow">THE COLLECTION</span><h2>Explore titles</h2></div><span class="muted" id="resultCount">Browse the collection</span></div>
+    <div class="toolbar">
+      <input id="searchInput" type="search" placeholder="Search titles, genres, languages…">
+      <select id="typeFilter"><option value="">All types</option><option value="movie">Movies</option><option value="series">Series</option></select>
+      <select id="genreFilter"><option value="">All genres</option></select>
+      <select id="languageFilter"><option value="">All languages</option></select>
+      <select id="sortFilter"><option value="newest">Recently added</option><option value="rating">Top rated</option><option value="year">Release year</option></select>
+    </div>
+    <div class="chips"><button class="chip active" data-quick="">All</button><button class="chip" data-quick="trending">Trending</button><button class="chip" data-quick="featured">Featured</button><button class="chip" id="customizeLayout">Customize layout</button></div>
+    <div class="movie-grid" id="movieGrid"><div class="empty-state">Connect your Flixora database to load the collection.</div></div>
+  </section>
+</main>
+
+<footer><a class="brand" href="#"><span class="brand-mark">F</span> FLIXORA</a><span>Discover. Watch. Repeat.</span><span>© <span id="yearNow"></span> Flixora</span></footer>
+
+<div class="modal hidden" id="layoutModal"><div class="modal-card"><button class="close" data-close="layoutModal">×</button><span class="eyebrow">YOUR FLIXORA</span><h2>Customize your layout</h2><p class="muted">Move sections up or down and make the collection cards compact or large. Your choices stay on this device.</p><div class="layout-controls"><div class="layout-row"><b>Hero section</b><button data-move="hero" data-dir="up">↑</button><button data-move="hero" data-dir="down">↓</button></div><div class="layout-row"><b>Movie collection</b><button data-move="collection" data-dir="up">↑</button><button data-move="collection" data-dir="down">↓</button></div><div class="layout-row"><b>Poster size</b><button id="posterSmaller">−</button><span id="posterSizeLabel">Medium</span><button id="posterLarger">＋</button></div></div><button class="primary-btn" id="layoutDone">Done</button></div></div>
+<div class="modal hidden" id="detailsModal"><div class="modal-card details-card"><button class="close" data-close="detailsModal">×</button><div id="detailsContent"></div></div></div>
+
+<div class="modal hidden" id="adminModal"><div class="modal-card admin-card"><button class="close" data-close="adminModal">×</button>
+  <div class="admin-head"><span class="eyebrow">FLIXORA CONTROL ROOM</span><h2>Admin panel</h2><p class="muted">Sign in to manage your movie and series catalogue.</p></div>
+  <div id="authPanel" class="auth-panel"><label>Email<input id="adminEmail" type="email" autocomplete="username" placeholder="admin@example.com"></label><label>Password<input id="adminPassword" type="password" autocomplete="current-password" placeholder="Your password"></label><button class="primary-btn full" id="loginBtn">Sign in</button><p class="form-note" id="authMessage">Open this private page with ?admin=1. Admin access is controlled by Supabase allowlist.</p></div>
+  <div id="dashboard" class="hidden">
+    <div class="dash-top"><div><b id="adminIdentity"></b><p class="muted">Catalogue management</p></div><button class="ghost" id="logoutBtn">Sign out</button></div>
+    <div class="dash-tabs"><button class="tab active" data-tab="list">Manage titles</button><button class="tab" data-tab="form">Add new title</button></div>
+    <div id="adminList" class="admin-list"></div>
+    <form id="movieForm" class="movie-form hidden">
+      <input type="hidden" id="movieId">
+      <div class="form-grid">
+        <label>Title *<input id="mTitle" required maxlength="160"></label>
+        <label>Type<select id="mType"><option value="movie">Movie</option><option value="series">Series</option></select></label>
+        <label>Release year<input id="mYear" type="number" min="1888" max="2100"></label>
+        <label>IMDb rating<input id="mRating" type="number" min="0" max="10" step=".1"></label>
+        <label>Language<input id="mLanguage" placeholder="English"></label>
+        <label>Genres<input id="mGenres" placeholder="Action, Drama"></label>
+        <label class="wide">Poster image URL<input id="mPoster" type="url" placeholder="https://..."></label>
+        <label class="wide">Backdrop image URL<input id="mBackdrop" type="url" placeholder="https://..."></label>
+        <label class="wide">Trailer URL<input id="mTrailer" type="url" placeholder="https://..."></label>
+        <label class="wide">Permitted watch / source URL<input id="mSource" type="url" placeholder="https://..."></label>
+        <label class="wide">Synopsis<textarea id="mSynopsis" rows="4"></textarea></label>
+        <label class="check-label"><input id="mFeatured" type="checkbox"> Featured</label>
+        <label class="check-label"><input id="mTrending" type="checkbox"> Trending</label>
+        <label class="wide">Poster file upload (optional)<input id="mPosterFile" type="file" accept="image/*"></label>
+      </div>
+      <label class="check-label"><input id="mPublished" type="checkbox" checked> Publish on website</label><div class="form-actions"><button type="button" class="ghost" id="cancelEdit">Cancel</button><button class="primary-btn" type="submit" id="saveMovie">Save movie</button></div>
+      <p class="form-note" id="saveMessage"></p>
+    </form>
+  </div>
+</div></div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body></html>

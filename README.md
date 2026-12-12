@@ -1,42 +1,41 @@
-# Flixora
+# Flixora V2 — Movies & Series Platform
 
-A responsive movie and series discovery website with a Supabase-powered admin panel.
+A static, mobile-friendly movie catalogue powered by Supabase.
 
-## Included
-- Public catalogue with search, genre/language/type filters and sorting
-- Movie/series detail modal, trailer and permitted source links
-- Supabase email/password admin sign-in
-- Admin CRUD: add, edit, delete titles
-- Poster upload to Supabase Storage
-- SQL schema and starter RLS policies
+## V2 features
+- CineFreak-inspired dark catalogue layout with responsive poster cards.
+- Admin entry is hidden from the public header. Open the admin login directly with `https://YOUR-VERCEL-DOMAIN/?admin=1`.
+- Supabase Auth + `admin_users` allowlist; only allowlisted accounts can manage titles.
+- Add/edit/delete movie and series records, draft/publish, featured and trending flags.
+- TMDB metadata importer: paste a TMDB movie/TV URL and provide a TMDB API Read Access Token in the Admin form. It fills title, type, year, rating, language, genres, poster, backdrop, synopsis and YouTube trailer when available. Review all imported data before saving. Other sites may block scraping; arbitrary URLs are not guaranteed to import.
+- Trailer playback opens an in-page modal player for supported YouTube/Vimeo/embed links; it does not navigate away. Some providers prohibit embedding.
+- User layout controls inspired by iPhone Control Center: reorder Hero/Collection and resize poster cards. Preferences are stored in this browser.
 
-## 1. Create the Supabase backend
-1. Create a new Supabase project dedicated to Flixora.
-2. Open **SQL Editor** and run `supabase/schema.sql`.
-3. In **Authentication > Users**, create the admin user manually (do not enable public sign-up for an admin-only site).
-4. Copy that user's **UID**, then run this SQL in the SQL Editor:
-   `insert into public.admin_users (user_id) values ('PASTE-ADMIN-USER-UID-HERE');`
-5. Copy the Project URL and publishable (or anon) key from Project Settings > API.
+## Deploy / update on Vercel
+1. Download and extract this ZIP.
+2. Replace the existing files in your GitHub `Flixora` repository with these files (keep `index.html` at the repository root).
+3. Commit the changes. Vercel should automatically redeploy from GitHub.
+4. Open the site. Public header has no Admin button. Admin login: append `?admin=1` to the site URL.
 
-## 2. Connect the website
-Open `app.js` and replace:
-- `YOUR_SUPABASE_PROJECT_URL`
-- `YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY`
+## Supabase
+- Existing project URL and publishable key are already configured in `app.js`.
+- Run `supabase/schema.sql` in Supabase SQL Editor. It includes table grants and RLS policies.
+- Add each administrator's Auth UID to `public.admin_users`:
 
-The publishable/anon key is intended for browser use. Never put a `service_role` or secret key in frontend code.
+```sql
+insert into public.admin_users (user_id)
+values ('YOUR-AUTH-USER-UUID')
+on conflict (user_id) do nothing;
+```
 
-## 3. Run locally
-Open `index.html` in a browser. For best results, use a local development server or deploy to a static host.
+- Public visitors can read only published records. Only allowlisted authenticated users can insert, update, delete, and upload artwork.
+- If the browser still reports `permission denied for table movies`, check that the logged-in Auth UID exists in `public.admin_users`, then rerun the grants at the end of `schema.sql`. SQL GRANTs do not bypass RLS policies.
 
-## 4. Publish with GitHub + Vercel
-1. Create a GitHub repository named `flixora`.
-2. Upload all files and folders from this project.
-3. In Vercel, import the repository.
-4. Framework preset: **Other**; build command: leave blank; output directory: `.`.
-5. Deploy.
+## TMDB metadata import
+- Create a TMDB account and request an API Read Access Token from the TMDB developer settings.
+- In Admin → Add new title, paste a TMDB movie or TV page URL, paste the token, then press **Fetch title details**.
+- The token is kept in localStorage on that browser, not written to this repository. For a public production deployment, move TMDB requests to a Supabase Edge Function/server-side proxy and store the token as a server secret instead of relying on browser-side requests.
+- Metadata/images are from TMDB and should be attributed/used under TMDB's terms. Import only content you are authorized to use. This site does not host or provide pirated movie files; watch/source links must be lawful and authorized.
 
-## Admin security
-The SQL creates a dedicated `admin_users` allowlist. Only user IDs added to that table can manage titles or upload artwork. Keep public sign-up disabled if only you should administer the catalogue. Never expose service-role credentials.
-
-## Content and rights
-Only publish posters, metadata, trailers, and streaming/source links that you own, are licensed to use, or are otherwise authorized to distribute. Flixora does not include pirated movie files or unauthorized download links.
+## Important
+This is a static frontend. Do not put Supabase `service_role` keys, database passwords, or other server secrets in `app.js`. The Supabase publishable key is intended for browser use with RLS enabled.
