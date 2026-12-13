@@ -10,12 +10,14 @@ let posterScale = Number(localStorage.getItem("flixora_poster_scale") || 1);
 
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let toastTimer;
 const toast = msg => {
   const el = $("toast");
   if (!el) return;
   el.textContent = msg;
   el.classList.add("show");
-  setTimeout(() => el.classList.remove("show"), 2800);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
 };
 const showModal = id => $(id)?.classList.remove("hidden");
 const hideModal = id => $(id)?.classList.add("hidden");
@@ -114,18 +116,27 @@ document.querySelectorAll("[data-close]").forEach(b => {
   b.addEventListener("click", () => hideModal(b.dataset.close));
 });
 
-// Hidden Admin Studio triggers: ?admin=1, Ctrl+Shift+A, or triple-click brand logo
-if (new URLSearchParams(location.search).get("admin") === "1") {
+// Admin Studio opens in its own tab (?admin=1, Ctrl+Shift+A, or triple-click logo)
+const ADMIN_PAGE = new URLSearchParams(location.search).get("admin") === "1";
+const openAdmin = () => window.open("admin.html", "_blank", "noopener");
+if (ADMIN_PAGE) {
+  document.body.classList.add("admin-page");
+  document.title = "Flixora Studio";
   showModal("adminModal");
-  refreshAuthUI();
 }
 document.addEventListener("keydown", e => {
   if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") {
     e.preventDefault();
-    showModal("adminModal");
-    refreshAuthUI();
+    openAdmin();
+  }
+  if (e.key === "Escape") {
+    ["detailsModal", "layoutModal"].forEach(id => { if (!$(id).classList.contains("hidden")) document.querySelector(`[data-close="${id}"]`).click(); });
+    closeDrawer();
   }
 });
+["detailsModal", "layoutModal"].forEach(id => $(id).addEventListener("click", e => {
+  if (e.target.id === id) document.querySelector(`[data-close="${id}"]`).click();
+}));
 let logoClicks = 0, logoTimer = null;
 $("brandLogo").addEventListener("click", e => {
   logoClicks++;
@@ -134,11 +145,10 @@ $("brandLogo").addEventListener("click", e => {
   if (logoClicks >= 3) {
     e.preventDefault();
     logoClicks = 0;
-    showModal("adminModal");
-    refreshAuthUI();
-    toast("Admin Studio unlocked");
+    openAdmin();
   }
 });
+$("adminPassword").addEventListener("keydown", e => { if (e.key === "Enter") $("loginBtn").click(); });
 
 // Slide-out Menu Drawer (Mobile & Tablet)
 function openDrawer() {
@@ -269,12 +279,12 @@ async function syncInternetUpdates(manual = false) {
         .filter(s => s.rating?.average && s.image?.medium)
         .sort((a, b) => (b.rating.average || 0) - (a.rating.average || 0))
         .slice(0, 14)
-        .forEach((s, idx) => {
-          const isMovieStyle = idx >= 8;
+        .forEach(s => {
+          
           fetched.push({
             id: "live-tv-" + s.id,
             title: s.name,
-            type: isMovieStyle ? "movie" : "series",
+            type: "series",
             release_year: s.premiered ? Number(s.premiered.slice(0, 4)) : 2025,
             rating: Number(s.rating.average.toFixed(1)),
             language: s.language || "English",
@@ -354,8 +364,10 @@ async function loadMovies() {
 function populateFilters() {
   const genres = [...new Set(movies.flatMap(m => m.genres || []))].sort();
   const langs = [...new Set(movies.map(m => m.language).filter(Boolean))].sort();
+  const keep = [$("genreFilter").value, $("languageFilter").value];
   $("genreFilter").innerHTML = '<option value="">All genres</option>' + genres.map(g => `<option>${esc(g)}</option>`).join("");
   $("languageFilter").innerHTML = '<option value="">All languages</option>' + langs.map(l => `<option>${esc(l)}</option>`).join("");
+  [$("genreFilter").value, $("languageFilter").value] = keep;
 }
 
 function renderMovies() {
@@ -458,7 +470,7 @@ function showDetails(id) {
           <div class="tags">${(m.genres || []).map(g => `<span>${esc(g)}</span>`).join("")}</div>
           <p>${esc(m.synopsis || "Synopsis coming soon.")}</p>
           <div class="details-actions">
-            ${m.stream_url || m.source_url ? `<a class="primary-btn" data-stat="view" href="${esc(vlcLink(m.stream_url || m.source_url))}">&#9654; Play in VLC</a>` : ""}
+            ${m.stream_url ? `<a class="primary-btn" data-stat="view" href="${esc(vlcLink(m.stream_url))}">&#9654; Play in VLC</a>` : ""}
             ${[["720p", m.download_720p], ["1080p", m.download_1080p]].map(([q, u]) => u ? `<a class="ghost" data-stat="download" target="_blank" rel="noopener" href="${esc(u)}">&#11015; Download ${q}</a>` : "").join("")}
             ${m.trailer_url ? `<button type="button" class="primary-btn" id="playTrailer">&#9654; Play Trailer</button>` : ""}
             ${m.source_url ? `<a class="ghost" target="_blank" rel="noopener" href="${esc(m.source_url)}">Official Source</a>` : ""}
@@ -552,11 +564,7 @@ function setSpot(i) {
   $("spotTrailerImg").onerror = () => { $("spotTrailerImg").src = fallback; };
   $("spotTrailerImg").src = bg || fallback;
 
-  const baseScore = Number(m.rating || 8.8);
-  $("ringCritic").textContent = baseScore.toFixed(1);
-  $("ringAudience").textContent = Math.min(9.9, baseScore + 0.3).toFixed(1);
-  $("quoteCritic").textContent = baseScore >= 9 ? '"Potential Title of the Year"' : '"Critically acclaimed release"';
-  $("quoteAudience").textContent = '"Fan-favorite streaming pick"';
+  $("ringCritic").textContent = m.rating ? Number(m.rating).toFixed(1) : "–";
 
   $("spotPrev").textContent = "\u2190 " + spotList[(spotIndex - 1 + n) % n].title;
   $("spotNext").textContent = spotList[(spotIndex + 1) % n].title + " \u2192";
@@ -759,51 +767,6 @@ async function togglePublish(id) {
   const { error } = await db.from("movies").update({ published: !item.published }).eq("id", id);
   if (error) toast(error.message);
   else { toast(!item.published ? "Published live" : "Moved to drafts"); loadAdminList(); 
-$("importPackBtn")?.addEventListener("click", async () => {
-  if (!db || !session) { toast("Sign in to Admin Studio first."); return; }
-  const pack = Array.isArray(window.FLIXORA_CATALOG) ? window.FLIXORA_CATALOG : [];
-  if (!pack.length) { toast("Catalog pack not loaded."); return; }
-  const btn = $("importPackBtn");
-  btn.disabled = true;
-  btn.textContent = "Importing...";
-  try {
-    const existing = new Set(adminData.map(m => m.title.toLowerCase()));
-    const rows = pack
-      .filter(m => !existing.has(m.title.toLowerCase()))
-      .map(m => ({
-        title: m.title,
-        type: m.type || "movie",
-        release_year: m.release_year || null,
-        rating: m.rating || null,
-        language: m.language || null,
-        genres: m.genres || [],
-        poster_url: m.poster_url || null,
-        backdrop_url: m.backdrop_url || null,
-        trailer_url: m.trailer_url || null,
-        source_url: m.source_url || null,
-        synopsis: m.synopsis || null,
-        characters: m.characters || [],
-        featured: !!m.featured,
-        trending: !!m.trending,
-        published: true
-      }));
-    if (!rows.length) {
-      toast("All 132+ titles are already in Supabase!");
-    } else {
-      const { error } = await db.from("movies").insert(rows);
-      if (error) throw error;
-      toast(`Imported ${rows.length} titles & characters to Supabase!`);
-      await loadAdminList();
-      await loadMovies();
-    }
-  } catch (err) {
-    toast(err.message || "Import failed");
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = "&#11015; Import 132+ Pack to DB";
-  }
-});
-
 loadMovies(); }
 }
 
@@ -846,51 +809,6 @@ async function deleteMovie(id, btn) {
   const { error } = await db.from("movies").delete().eq("id", id);
   if (error) toast(error.message);
   else { toast("Title deleted"); loadAdminList(); 
-$("importPackBtn")?.addEventListener("click", async () => {
-  if (!db || !session) { toast("Sign in to Admin Studio first."); return; }
-  const pack = Array.isArray(window.FLIXORA_CATALOG) ? window.FLIXORA_CATALOG : [];
-  if (!pack.length) { toast("Catalog pack not loaded."); return; }
-  const btn = $("importPackBtn");
-  btn.disabled = true;
-  btn.textContent = "Importing...";
-  try {
-    const existing = new Set(adminData.map(m => m.title.toLowerCase()));
-    const rows = pack
-      .filter(m => !existing.has(m.title.toLowerCase()))
-      .map(m => ({
-        title: m.title,
-        type: m.type || "movie",
-        release_year: m.release_year || null,
-        rating: m.rating || null,
-        language: m.language || null,
-        genres: m.genres || [],
-        poster_url: m.poster_url || null,
-        backdrop_url: m.backdrop_url || null,
-        trailer_url: m.trailer_url || null,
-        source_url: m.source_url || null,
-        synopsis: m.synopsis || null,
-        characters: m.characters || [],
-        featured: !!m.featured,
-        trending: !!m.trending,
-        published: true
-      }));
-    if (!rows.length) {
-      toast("All 132+ titles are already in Supabase!");
-    } else {
-      const { error } = await db.from("movies").insert(rows);
-      if (error) throw error;
-      toast(`Imported ${rows.length} titles & characters to Supabase!`);
-      await loadAdminList();
-      await loadMovies();
-    }
-  } catch (err) {
-    toast(err.message || "Import failed");
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = "&#11015; Import 132+ Pack to DB";
-  }
-});
-
 loadMovies(); }
 }
 
@@ -940,51 +858,6 @@ $("movieForm").addEventListener("submit", async e => {
   switchTab("list");
   loadAdminList();
   
-$("importPackBtn")?.addEventListener("click", async () => {
-  if (!db || !session) { toast("Sign in to Admin Studio first."); return; }
-  const pack = Array.isArray(window.FLIXORA_CATALOG) ? window.FLIXORA_CATALOG : [];
-  if (!pack.length) { toast("Catalog pack not loaded."); return; }
-  const btn = $("importPackBtn");
-  btn.disabled = true;
-  btn.textContent = "Importing...";
-  try {
-    const existing = new Set(adminData.map(m => m.title.toLowerCase()));
-    const rows = pack
-      .filter(m => !existing.has(m.title.toLowerCase()))
-      .map(m => ({
-        title: m.title,
-        type: m.type || "movie",
-        release_year: m.release_year || null,
-        rating: m.rating || null,
-        language: m.language || null,
-        genres: m.genres || [],
-        poster_url: m.poster_url || null,
-        backdrop_url: m.backdrop_url || null,
-        trailer_url: m.trailer_url || null,
-        source_url: m.source_url || null,
-        synopsis: m.synopsis || null,
-        characters: m.characters || [],
-        featured: !!m.featured,
-        trending: !!m.trending,
-        published: true
-      }));
-    if (!rows.length) {
-      toast("All 132+ titles are already in Supabase!");
-    } else {
-      const { error } = await db.from("movies").insert(rows);
-      if (error) throw error;
-      toast(`Imported ${rows.length} titles & characters to Supabase!`);
-      await loadAdminList();
-      await loadMovies();
-    }
-  } catch (err) {
-    toast(err.message || "Import failed");
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = "&#11015; Import 132+ Pack to DB";
-  }
-});
-
 loadMovies();
 });
 

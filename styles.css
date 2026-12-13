@@ -397,3 +397,11 @@ footer{
   .smart-import-row,.form-grid,.char-row{grid-template-columns:1fr}
   .char-row textarea{grid-column:auto}
 }
+
+/* Admin Studio as a full page in its own tab */
+body.admin-page>:not(#adminModal):not(.toast){display:none!important}
+.admin-page #adminModal{position:static;min-height:100vh;padding:0;background:#0e0e14}
+.admin-page .admin-studio{width:100%;border:0;border-radius:0;min-height:100vh}
+.admin-page .admin-studio>.close{display:none}
+.admin-page .studio-shell{min-height:100vh}
+.admin-page .auth-box{max-width:440px;margin:6vh auto}
