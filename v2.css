@@ -1,0 +1,30 @@
+.topbar-inner{display:grid;grid-template-columns:48px 1fr 48px}
+.topbar .brand{justify-self:center}
+.main-nav,#syncStatus{display:none}
+.menu-toggle{display:inline-grid!important}
+.nav-drawer{right:auto;left:0}
+.nav-drawer:not(.open){transform:translateX(-100%)}
+body:not(.admin-page):not([data-page=home]) #heroSection,
+body:not([data-page=movies]):not([data-page=anime]):not([data-page=series]):not([data-page=browse]) #movies,
+body:not([data-page=characters]) #characters{display:none}
+body[data-page] .content-section{padding-top:96px}
+.spot{min-height:100svh}
+.spot-poster.cutout{aspect-ratio:auto;width:min(440px,90vw);max-height:65vh;object-fit:contain;border:0;border-radius:0;box-shadow:none;background:none;filter:drop-shadow(0 24px 24px #0008)}
+.d-hero{background-color:hsl(var(--h),var(--s),20%)}
+.characters-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.char-avatar,.char-avatar-ph{aspect-ratio:3/4}
+.char-body{padding:6px}.char-body h3{font-size:12px}
+@media(max-width:700px){.char-role,.char-origin{display:none}}
+.char-stage{width:min(1100px,100%);background:#a52a2f;color:#fff}
+#charStage{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:20px;align-items:center;min-height:70vh}
+#charStage img{width:100%;max-height:65vh;object-fit:contain}
+#charStage img.cutout{filter:drop-shadow(0 24px 24px #0008)}
+#charStage h2{font-size:clamp(32px,5vw,60px);margin:0 0 12px}
+@media(max-width:700px){#charStage{grid-template-columns:1fr;text-align:center;justify-items:center}#charStage img{order:-1}}
+.studio-shell{grid-template-columns:1fr;align-content:start}
+.studio-sidebar{position:sticky;top:0;z-index:5;background:#0e0e14}
+.studio-nav{display:flex;flex-direction:row;overflow-x:auto;white-space:nowrap}
+.bulk{display:flex;justify-content:space-between;align-items:center;margin:10px 0}
+#adminList .admin-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#adminList .row-title{flex:1;min-width:140px}
+.pick,#pickAll{width:20px;height:20px}

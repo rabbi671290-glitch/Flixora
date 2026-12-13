@@ -8,42 +8,32 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="v2.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
 <header class="topbar" id="topbar">
   <div class="topbar-inner">
+    <button type="button" class="icon-btn menu-toggle" id="menuToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
     <a class="brand" id="brandLogo" href="#home" title="Flixora">
-      <svg class="ps-logo" viewBox="0 0 64 48" fill="none" aria-hidden="true">
-        <path d="M24.5 4.2V41.5L32.8 44.2V12.8C32.8 11.1 33.6 10.3 35.1 10.8C36.9 11.4 37.6 12.9 37.6 14.8V27.6C42.9 30.1 47.2 27.6 47.2 20.6C47.2 13.4 44.5 9.8 36.8 7.1C33.4 5.9 28.4 4.7 24.5 4.2Z" fill="currentColor"/>
-        <path d="M22.2 35.8L9.6 40.3C5.3 41.8 4.4 44.3 7.7 45.4C11.1 46.5 16.9 46.2 21.2 44.7L22.2 44.3V39.6L19.1 40.7C17.2 41.3 15.1 41.4 13.7 40.9C12.4 40.4 12.8 39.6 14.7 38.9L22.2 36.2V35.8Z" fill="currentColor" opacity=".92"/>
-        <path d="M49.4 31.4C44.9 29.9 39.2 29.7 35.1 31.1V35.7L43.9 32.6C45.8 32 47.9 31.9 49.3 32.4C50.6 32.9 50.2 33.7 48.3 34.4L35.1 39.1V43.8L53.4 37.3C57.7 35.8 58.6 33.3 55.3 32.2C53.6 31.6 51.5 31.5 49.4 31.4Z" fill="currentColor" opacity=".92"/>
-      </svg>
+      <svg class="ps-logo" viewBox="0 0 64 48" fill="none" aria-hidden="true"><rect x="8" y="4" width="48" height="40" rx="12" stroke="currentColor" stroke-width="5"/><path d="M27 15v18l15-9z" fill="currentColor"/></svg>
       <span>FLIXORA</span>
     </a>
 
     <nav class="main-nav" aria-label="Primary Navigation">
       <a href="#home" data-nav="home" data-type="" class="active">Home</a>
       <a href="#movies" data-nav="movie" data-type="movie">Movies</a>
-      <a href="#movies" data-nav="anime" data-type="anime">Anime</a>
-      <a href="#movies" data-nav="series" data-type="series">Series</a>
+      <a href="#anime" data-nav="anime" data-type="anime">Anime</a>
+      <a href="#series" data-nav="series" data-type="series">Series</a>
       <a href="#characters" data-nav="characters">Characters</a>
     </nav>
 
     <div class="top-actions">
-      <button type="button" class="pill-sync" id="liveSyncBtn" title="Sync latest updates from the internet">
-        <span class="pulse-dot"></span>
-        <span class="sync-label">Live Sync</span>
-      </button>
       <button type="button" class="icon-btn" id="focusSearch" aria-label="Search titles" title="Search">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      </button>
-      <button type="button" class="icon-btn" id="layoutOpen" aria-label="Customize layout" title="Customize layout">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-      </button>
-      <button type="button" class="icon-btn menu-toggle" id="menuToggle" aria-label="Toggle navigation menu" aria-expanded="false">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
     </div>
   </div>
@@ -53,11 +43,7 @@
 <aside class="nav-drawer" id="navDrawer" aria-hidden="true">
   <div class="drawer-head">
     <span class="brand">
-      <svg class="ps-logo" viewBox="0 0 64 48" fill="none" aria-hidden="true">
-        <path d="M24.5 4.2V41.5L32.8 44.2V12.8C32.8 11.1 33.6 10.3 35.1 10.8C36.9 11.4 37.6 12.9 37.6 14.8V27.6C42.9 30.1 47.2 27.6 47.2 20.6C47.2 13.4 44.5 9.8 36.8 7.1C33.4 5.9 28.4 4.7 24.5 4.2Z" fill="currentColor"/>
-        <path d="M22.2 35.8L9.6 40.3C5.3 41.8 4.4 44.3 7.7 45.4C11.1 46.5 16.9 46.2 21.2 44.7L22.2 44.3V39.6L19.1 40.7C17.2 41.3 15.1 41.4 13.7 40.9C12.4 40.4 12.8 39.6 14.7 38.9L22.2 36.2V35.8Z" fill="currentColor" opacity=".92"/>
-        <path d="M49.4 31.4C44.9 29.9 39.2 29.7 35.1 31.1V35.7L43.9 32.6C45.8 32 47.9 31.9 49.3 32.4C50.6 32.9 50.2 33.7 48.3 34.4L35.1 39.1V43.8L53.4 37.3C57.7 35.8 58.6 33.3 55.3 32.2C53.6 31.6 51.5 31.5 49.4 31.4Z" fill="currentColor" opacity=".92"/>
-      </svg>
+      <svg class="ps-logo" viewBox="0 0 64 48" fill="none" aria-hidden="true"><rect x="8" y="4" width="48" height="40" rx="12" stroke="currentColor" stroke-width="5"/><path d="M27 15v18l15-9z" fill="currentColor"/></svg>
       <span>FLIXORA</span>
     </span>
     <button type="button" class="icon-btn" id="drawerClose" aria-label="Close menu">&times;</button>
@@ -65,13 +51,11 @@
   <div class="drawer-links">
     <a href="#home" data-drawer-nav="home" data-type="" class="active">Home</a>
     <a href="#movies" data-drawer-nav="movie" data-type="movie">Movies</a>
-    <a href="#movies" data-drawer-nav="anime" data-type="anime">Anime</a>
-    <a href="#movies" data-drawer-nav="series" data-type="series">Series</a>
+    <a href="#anime" data-drawer-nav="anime" data-type="anime">Anime</a>
+    <a href="#series" data-drawer-nav="series" data-type="series">Series</a>
     <a href="#characters" data-drawer-nav="characters">Characters</a>
   </div>
   <div class="drawer-footer">
-    <button type="button" class="ghost full" id="drawerSync">&#8635; Sync Live Updates</button>
-    <button type="button" class="ghost full" id="drawerLayout">Customize Layout</button>
   </div>
 </aside>
 
@@ -169,8 +153,6 @@
       <button type="button" class="chip active" data-quick="">All</button>
       <button type="button" class="chip" data-quick="trending">Trending</button>
       <button type="button" class="chip" data-quick="featured">Featured</button>
-      <button type="button" class="chip" data-quick="live">New Internet Updates</button>
-      <button type="button" class="chip" id="customizeLayout">Customize layout</button>
     </div>
 
     <div class="movie-grid" id="movieGrid"></div>
@@ -194,33 +176,14 @@
 
 <footer>
   <a class="brand" href="#home">
-    <svg class="ps-logo" viewBox="0 0 64 48" fill="none" aria-hidden="true">
-      <path d="M24.5 4.2V41.5L32.8 44.2V12.8C32.8 11.1 33.6 10.3 35.1 10.8C36.9 11.4 37.6 12.9 37.6 14.8V27.6C42.9 30.1 47.2 27.6 47.2 20.6C47.2 13.4 44.5 9.8 36.8 7.1C33.4 5.9 28.4 4.7 24.5 4.2Z" fill="currentColor"/>
-      <path d="M22.2 35.8L9.6 40.3C5.3 41.8 4.4 44.3 7.7 45.4C11.1 46.5 16.9 46.2 21.2 44.7L22.2 44.3V39.6L19.1 40.7C17.2 41.3 15.1 41.4 13.7 40.9C12.4 40.4 12.8 39.6 14.7 38.9L22.2 36.2V35.8Z" fill="currentColor" opacity=".92"/>
-      <path d="M49.4 31.4C44.9 29.9 39.2 29.7 35.1 31.1V35.7L43.9 32.6C45.8 32 47.9 31.9 49.3 32.4C50.6 32.9 50.2 33.7 48.3 34.4L35.1 39.1V43.8L53.4 37.3C57.7 35.8 58.6 33.3 55.3 32.2C53.6 31.6 51.5 31.5 49.4 31.4Z" fill="currentColor" opacity=".92"/>
-    </svg>
+    <svg class="ps-logo" viewBox="0 0 64 48" fill="none" aria-hidden="true"><rect x="8" y="4" width="48" height="40" rx="12" stroke="currentColor" stroke-width="5"/><path d="M27 15v18l15-9z" fill="currentColor"/></svg>
     <span>FLIXORA</span>
   </a>
   <span>Discover. Stream. Repeat.</span>
   <span>&copy; <span id="yearNow"></span> Flixora</span>
 </footer>
 
-<!-- Layout Modal -->
-<div class="modal hidden" id="layoutModal">
-  <div class="modal-card">
-    <button type="button" class="close" data-close="layoutModal">&times;</button>
-    <span class="eyebrow">YOUR FLIXORA</span>
-    <h2>Customize layout</h2>
-    <p class="muted">Reorder sections and adjust poster card density on this device.</p>
-    <div class="layout-controls">
-      <div class="layout-row"><b>Hero Showcase</b><div><button type="button" class="ghost" data-move="hero" data-dir="up">&uarr;</button> <button type="button" class="ghost" data-move="hero" data-dir="down">&darr;</button></div></div>
-      <div class="layout-row"><b>Title Collection</b><div><button type="button" class="ghost" data-move="collection" data-dir="up">&uarr;</button> <button type="button" class="ghost" data-move="collection" data-dir="down">&darr;</button></div></div>
-      <div class="layout-row"><b>Characters Section</b><div><button type="button" class="ghost" data-move="characters" data-dir="up">&uarr;</button> <button type="button" class="ghost" data-move="characters" data-dir="down">&darr;</button></div></div>
-      <div class="layout-row"><b>Poster Size</b><div><button type="button" class="ghost" id="posterSmaller">&minus;</button> <span id="posterSizeLabel">Medium</span> <button type="button" class="ghost" id="posterLarger">+</button></div></div>
-    </div>
-    <button type="button" class="primary-btn full" id="layoutDone">Save Preferences</button>
-  </div>
-</div>
+<div class="modal hidden" id="charModal"><div class="modal-card char-stage"><button type="button" class="close" data-close="charModal">&times;</button><div id="charStage"></div></div></div>
 
 <!-- Title Details Modal -->
 <div class="modal hidden" id="detailsModal">
@@ -255,10 +218,10 @@
           </div>
         </div>
         <nav class="studio-nav">
+          <button type="button" class="s-nav" data-tab="stats">Overview</button>
           <button type="button" class="s-nav active" data-tab="list">&#9776; Catalogue</button>
           <button type="button" class="s-nav" data-tab="form">&#43; Add / Edit Title</button>
-          <button type="button" class="s-nav" id="adminSyncNow">&#8635; Sync Live Internet</button>
-          <button type="button" class="s-nav" id="importPackBtn">&#11015; Import 132+ Pack to DB</button>
+          <button type="button" class="s-nav" data-tab="tools">Sync &amp; Import</button>
         </nav>
         <div class="studio-side-foot">
           <button type="button" class="ghost full" id="logoutBtn">Sign out</button>
@@ -268,11 +231,16 @@
       <div class="studio-main">
         <div id="adminStats" class="kpi-grid"></div>
 
+        <div id="toolsView" class="hidden">
+          <button type="button" class="ghost full" id="adminSyncNow">&#8635; Sync Live Internet</button>
+          <button type="button" class="ghost full" id="importPackBtn">&#11015; Import 132+ Pack to DB</button></div>
+
         <div id="catalogueView">
           <div class="studio-bar">
             <input id="adminSearch" type="search" placeholder="Filter catalogue by title or type...">
             <button type="button" class="primary-btn" id="openNewForm">+ New Title</button>
           </div>
+          <div class="bulk"><label><input type="checkbox" id="pickAll"> Select all</label><button type="button" class="ghost" id="bulkDel">Delete selected</button></div>
           <div id="adminList" class="studio-table"></div>
         </div>
 
@@ -354,5 +322,6 @@
 <div class="toast" id="toast"></div>
 <script src="catalog.js"></script>
 <script src="app.js"></script>
+<script src="v2.js"></script>
 </body>
 </html>

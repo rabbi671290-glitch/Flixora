@@ -130,11 +130,11 @@ document.addEventListener("keydown", e => {
     openAdmin();
   }
   if (e.key === "Escape") {
-    ["detailsModal", "layoutModal"].forEach(id => { if (!$(id).classList.contains("hidden")) document.querySelector(`[data-close="${id}"]`).click(); });
+    ["detailsModal", "charModal"].forEach(id => { if (!$(id).classList.contains("hidden")) document.querySelector(`[data-close="${id}"]`).click(); });
     closeDrawer();
   }
 });
-["detailsModal", "layoutModal"].forEach(id => $(id).addEventListener("click", e => {
+["detailsModal", "charModal"].forEach(id => $(id).addEventListener("click", e => {
   if (e.target.id === id) document.querySelector(`[data-close="${id}"]`).click();
 }));
 let logoClicks = 0, logoTimer = null;
@@ -166,8 +166,6 @@ function closeDrawer() {
 $("menuToggle").addEventListener("click", openDrawer);
 $("drawerClose").addEventListener("click", closeDrawer);
 $("drawerBackdrop").addEventListener("click", closeDrawer);
-$("drawerLayout").addEventListener("click", () => { closeDrawer(); applyLayout(); showModal("layoutModal"); });
-$("drawerSync").addEventListener("click", () => { closeDrawer(); syncInternetUpdates(true); });
 
 // Active navbar link highlighting + filtering
 function setActiveNav(key) {
@@ -187,31 +185,6 @@ document.querySelectorAll(".main-nav a, .drawer-links a").forEach(a => {
     closeDrawer();
   });
 });
-
-// Layout preferences
-function applyLayout() {
-  const order = JSON.parse(localStorage.getItem("flixora_section_order") || '["hero","collection","characters"]');
-  const main = $("home");
-  const map = { hero: "heroSection", collection: "movies", characters: "characters" };
-  order.forEach(id => { const el = $(map[id]); if (el) main.appendChild(el); });
-  document.documentElement.style.setProperty("--poster-scale", String(posterScale));
-  $("posterSizeLabel").textContent = posterScale < .9 ? "Compact" : posterScale > 1.1 ? "Large" : "Medium";
-}
-function moveSection(id, dir) {
-  const order = JSON.parse(localStorage.getItem("flixora_section_order") || '["hero","collection","characters"]');
-  const i = order.indexOf(id), j = i + (dir === "up" ? -1 : 1);
-  if (j < 0 || j >= order.length) return;
-  [order[i], order[j]] = [order[j], order[i]];
-  localStorage.setItem("flixora_section_order", JSON.stringify(order));
-  applyLayout();
-}
-$("layoutOpen").addEventListener("click", () => { applyLayout(); showModal("layoutModal"); });
-$("customizeLayout").addEventListener("click", () => { applyLayout(); showModal("layoutModal"); });
-document.querySelectorAll("[data-move]").forEach(b => b.addEventListener("click", () => moveSection(b.dataset.move, b.dataset.dir)));
-$("posterSmaller").addEventListener("click", () => { posterScale = Math.max(.75, posterScale - .1); localStorage.setItem("flixora_poster_scale", posterScale); applyLayout(); });
-$("posterLarger").addEventListener("click", () => { posterScale = Math.min(1.35, posterScale + .1); localStorage.setItem("flixora_poster_scale", posterScale); applyLayout(); });
-$("layoutDone").addEventListener("click", () => hideModal("layoutModal"));
-applyLayout();
 
 $("focusSearch").addEventListener("click", () => {
   $("searchInput").focus();
@@ -315,7 +288,7 @@ async function syncInternetUpdates(manual = false) {
 }
 
 function mergeAndRender(liveItems = []) {
-  const cached = JSON.parse(localStorage.getItem(LIVE_CACHE_KEY) || '{"items":[]}').items || [];
+  const cached = !ADMIN_PAGE ? [] : JSON.parse(localStorage.getItem(LIVE_CACHE_KEY) || '{"items":[]}').items || [];
   const incoming = liveItems.length ? liveItems : cached;
   const seen = new Set(movies.map(m => m.title.toLowerCase()));
   incoming.forEach(item => {
@@ -330,7 +303,6 @@ function mergeAndRender(liveItems = []) {
   renderSpot();
 }
 
-$("liveSyncBtn").addEventListener("click", () => syncInternetUpdates(true));
 $("adminSyncNow").addEventListener("click", () => syncInternetUpdates(true));
 
 async function loadMovies() {
